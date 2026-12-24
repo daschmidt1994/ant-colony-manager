@@ -32,8 +32,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -57,7 +57,7 @@ jobs:
           [ -d build/label-previews ] || exit 0
           sudo apt-get install -y -qq poppler-utils >/dev/null
           for f in build/label-previews/*.pdf; do pdftoppm -png -r 110 -f 1 -l 2 "$f" "${f%.pdf}"; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: success() || failure()
         with:
           name: label-previews
@@ -67,7 +67,7 @@ jobs:
         run: |
           ./tool/fetch_web_assets.sh
           flutter build web --release --wasm --no-web-resources-cdn --no-source-maps
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: web
           path: app/build/web
@@ -90,12 +90,12 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: "17"
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -135,7 +135,7 @@ jobs:
           APKSIGNER=$(find "$SDK/build-tools" -name apksigner -type f | sort -V | tail -1)
           ls -lh build/app/outputs/flutter-apk/*.apk
           "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -E 'certificate (DN|SHA-256)'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ env.DEV == 'true' && 'acm-test-apk' || 'ant-colony-manager-apk' }}
           path: app/build/app/outputs/flutter-apk/app-*-release.apk
@@ -188,8 +188,8 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-go@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
@@ -206,7 +206,7 @@ jobs:
           go build -o /tmp/acm ./cmd/acm
           nohup /tmp/acm serve > /tmp/acm.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/readyz && break; sleep 1; done
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -237,12 +237,12 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: web
           path: server/internal/webui/dist
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
@@ -276,7 +276,7 @@ jobs:
           curl -sf -X POST $B/events -H "$H" -d "{\"colony_id\":\"$C\",\"type\":\"census\",\"census\":{\"estimate_min\":500,\"estimate_max\":1000}}" >/dev/null
           curl -sf -X POST $B/events -H "$H" -d "{\"colony_id\":\"$C\",\"type\":\"measurement\",\"measurements\":[{\"metric\":\"temperature\",\"value\":25.4},{\"metric\":\"humidity\",\"value\":61}]}" >/dev/null
           echo "$C" > app/colony_id
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
       - name: Browser smoke test
@@ -289,7 +289,7 @@ jobs:
           npm install --no-audit --no-fund playwright@1 >/dev/null
           npx playwright install --with-deps chromium >/dev/null
           node tool/web_smoke.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: screenshots
